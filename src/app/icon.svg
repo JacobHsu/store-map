@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs><clipPath id="d"><circle cx="256" cy="268" r="196"/></clipPath></defs>
+  <circle cx="256" cy="268" r="196" fill="#e1e9cf"/>
+  <g clip-path="url(#d)">
+    <path d="M256 268 L256 72 A196 196 0 0 0 86.3 170 Z" fill="#e0663a"/>
+  </g>
+  <g fill="none" stroke="#211d1d" stroke-width="16" stroke-linecap="round">
+    <circle cx="256" cy="268" r="196" stroke-width="20"/>
+    <circle cx="256" cy="268" r="128"/>
+    <circle cx="256" cy="268" r="60"/>
+    <path d="M256 72 V464 M60 268 H452"/>
+  </g>
+  <!-- 掃描範圍裡找到的店：白色刀叉（Lucide utensils，ISC 授權，跟地圖上的店家圖示同一組） -->
+  <g transform="translate(150.3 103.4) scale(2.1)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#ffffff" stroke-width="3.4"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></g>
+  </g>
+  <path d="M384 272 C356 232 318 204 318 146 A66 66 0 1 1 450 146 C450 204 412 232 384 272 Z" fill="#e0663a" stroke="#211d1d" stroke-width="16" stroke-linejoin="round"/>
+  <circle cx="384" cy="146" r="28" fill="#fff8f4" stroke="#211d1d" stroke-width="12"/>
+</svg>

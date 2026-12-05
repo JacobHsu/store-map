@@ -1,0 +1,112 @@
+/* ==========================================================
+   視覺層樣式
+   只改外觀，不改任何功能與文案。疊在 storemap.css 之後載入。
+   主題色：--accent（實色）、--accent-a（40% 透明）、--accent-b（14% 透明）。換色只要改下面 :root 這一行
+   ========================================================== */
+:root { --accent: #e0663a; --accent-a: rgba(224,102,58,.35); --accent-b: rgba(224,102,58,.12);
+  /* 白天暖色調：cream 底色、panel 面板、ink 主要文字、mist 次要文字、line 細線；night 是小卡這些還維持深色的畫面 */
+  --cream: #f6efe6; --panel: rgba(255,248,244,.92); --ink: #211d1d;
+  --v2-night: #05070e; --v2-line: rgba(33,29,29,.1); --v2-mist: #78685e; --v2-paper: #211d1d; --v2-ease: cubic-bezier(.2,.8,.2,1); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* ---------- 共用：玻璃面板、按鈕 ---------- */
+.btn, #placeList button, #places header button, #introClose {
+  transition: transform .15s var(--v2-ease), background-color .2s, border-color .2s, box-shadow .25s, color .2s; }
+.btn:active { transform: scale(.97); }
+.btn { min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 15px;
+  border-color: rgba(33,29,29,.14); background: #fff; }
+.btn.primary { border: 0; color: #fff; font-weight: 900; background: var(--ink);
+  box-shadow: 0 0 0 2px #fff8f4, 0 0 0 3.5px var(--accent); }
+.btn.primary:disabled { box-shadow: none; }
+.row > .btn.primary { white-space: nowrap; }
+.v2-ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #sheet, #toast {
+    -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); }
+}
+
+/* ---------- 開始畫面 ---------- */
+#start { background: var(--cream); }
+body.nomap #start { background: radial-gradient(120% 70% at 50% 0%, #fbe3d6 0%, var(--cream) 62%); }   /* 沒有地圖時：淡淡的暖色漸層 */
+.topbar { padding-bottom: 46px; background: linear-gradient(rgba(246,239,230,.97) 0%, rgba(246,239,230,.8) 50%, rgba(246,239,230,0) 100%); }
+.kicker { color: var(--accent); letter-spacing: .24em; font-weight: 700; }
+.topbar b { font-size: 23px; font-weight: 900; letter-spacing: .02em; line-height: 1.3; color: var(--ink); }
+#startCount { color: var(--accent); font-variant-numeric: tabular-nums; }
+#sheet { left: 10px; right: 10px; bottom: calc(10px + var(--safe-b)); padding: 18px 16px 10px; border-radius: 24px;
+  background: var(--panel); border: 1px solid var(--v2-line); box-shadow: 0 -14px 40px -18px rgba(80,50,30,.28); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { #sheet { background: rgba(255,248,244,.98); } }
+#sheet::before { content: ''; position: absolute; left: 50%; top: 7px; width: 36px; height: 4px; margin-left: -18px; border-radius: 4px; background: rgba(33,29,29,.15); }
+#sheet > div.on { animation: v2in .35s var(--v2-ease); }
+@keyframes v2in { from { opacity: 0; transform: translateY(8px); } }
+.q { font-size: 19px; font-weight: 900; }
+.hint, .vaddr { color: var(--v2-mist); }
+.back { color: var(--v2-mist); font-size: 14px; }
+.vname { font-size: 22px; font-weight: 900; }
+.attr { color: #9a8a7e; }
+@media (min-width: 820px) { #sheet { left: 24px; right: auto; bottom: 24px; width: 420px; } #sheet > div { max-width: none; } }
+
+/* 選中地點的瞄準框（MapLibre Marker） */
+.v2-lock { position: relative; width: 56px; height: 56px; pointer-events: none; }
+.v2-lock i { position: absolute; width: 14px; height: 14px; border: 0 solid #211d1d; filter: drop-shadow(0 0 3px #fffaf4); animation: v2lock .5s var(--v2-ease) both; }
+.v2-lock i:nth-child(1) { left: 0; top: 0; border-width: 2.5px 0 0 2.5px; --dx: -14px; --dy: -14px; }
+.v2-lock i:nth-child(2) { right: 0; top: 0; border-width: 2.5px 2.5px 0 0; --dx: 14px; --dy: -14px; }
+.v2-lock i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 2.5px 2.5px; --dx: -14px; --dy: 14px; }
+.v2-lock i:nth-child(4) { right: 0; bottom: 0; border-width: 0 2.5px 2.5px 0; --dx: 14px; --dy: 14px; }
+.v2-lock::after { content: ''; position: absolute; inset: 14px; border-radius: 50%; border: 2px solid #e0663a; animation: v2ping 1.6s var(--v2-ease) infinite; }
+@keyframes v2lock { from { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+@keyframes v2ping { from { transform: scale(.6); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
+
+/* ---------- 第一次來的說明卡（全螢幕） ---------- */
+#intro { z-index: 8; padding: 0; flex-direction: column; align-items: stretch; justify-content: flex-end; overflow: hidden;
+  background: radial-gradient(80% 55% at 50% 32%, rgba(224,102,58,.14) 0%, rgba(246,239,230,.94) 70%); }
+#intro .card { position: relative; z-index: 2; max-width: 420px; margin: 0 auto; padding: 0 22px calc(24px + var(--safe-b));
+  background: none; border: 0; box-shadow: none; gap: 10px; }
+#intro .kicker { font-size: 13px; }
+#intro h1 { font-size: clamp(32px, 9.4vw, 44px); line-height: 1.16; font-weight: 900; animation: v2rise .9s var(--v2-ease) both; }
+#intro h1 { color: var(--ink); }
+#intro p { color: var(--v2-mist); font-size: 15px; animation: v2rise .9s .12s var(--v2-ease) both; }
+@keyframes v2rise { from { opacity: 0; transform: translateY(16px); filter: blur(6px); } }
+#introClose { position: fixed; right: 12px; top: calc(12px + var(--safe-t)); width: 44px; height: 44px; z-index: 3;
+  border-color: rgba(33,29,29,.15); background: rgba(255,250,244,.92); color: var(--ink); }
+#intro.v2-leave { display: flex; animation: v2leave .7s var(--v2-ease) forwards; pointer-events: none; }
+@keyframes v2leave { 60% { opacity: 1; } to { opacity: 0; } }
+@media (max-height: 700px) { #intro h1 { font-size: 30px; } #intro p { font-size: 14px; line-height: 1.6; } }
+
+/* ---------- 地點清單 ---------- */
+#places { background: rgba(246,239,230,.97); }
+#places header b { font-size: 20px; font-weight: 900; }
+#places header button { border-color: rgba(33,29,29,.16); }
+#venueSearch { min-height: 48px; border-radius: 14px; border-color: rgba(33,29,29,.16); background: #fff; outline: 0; }
+#venueSearch:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-b); }
+#placeList h3 { color: var(--v2-mist); font-size: 13px; letter-spacing: .08em; display: flex; align-items: center; gap: 8px; }
+#placeList h3::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+#placeList button { border-radius: 14px; border-color: rgba(33,29,29,.1); background: #fff; }
+#placeList button:active, #placeList button:hover { border-color: var(--accent); background: #fff8f4; }
+
+/* 看大圖 */
+#lightbox { background: rgba(4,6,11,.94); }
+#lightbox.on { animation: v2in .3s var(--v2-ease); }
+#lbImg { border-radius: 16px; box-shadow: 0 0 60px -10px var(--accent-a); }
+#toast { top: calc(52px + var(--safe-t)); padding: 9px 16px; border-radius: 12px; font-size: 14px; border: 1px solid var(--v2-line); background: rgba(20,26,40,.9); }
+
+/* 減少動態效果 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+
+/* ==========================================================
+   FX 層（第二階段）：白天暖色調
+   幾何語彙＝圓角；光語彙＝主題色 --accent
+   ========================================================== */
+:root { --fx-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+
+/* 圓角：主要按鈕、搜尋框、清單項目 */
+.btn, #places header button, #venueSearch, #placeList button { border-radius: 14px; }
+
+/* 標題上方的小字：等寬字、拉開字距 */
+.kicker { font-family: var(--fx-mono); font-size: 11px; letter-spacing: .32em; }
+
+#intro h1 { letter-spacing: .04em; }
+
+
+
