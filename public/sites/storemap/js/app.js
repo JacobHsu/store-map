@@ -2,11 +2,13 @@
 /* ==========================================================
  *  設定
  * ========================================================== */
+// 靜態資源的位置：部署在子路徑（例如 GitHub Pages 的 /store-map）時，由 StoremapApp 在載入前設定 window.STOREMAP_SITE
+const SITE = window.STOREMAP_SITE || '/sites/storemap';
 const CONFIG = {
   VENUES_MS: 60000,
   URL: {
-    venues: '/sites/storemap/data/venues.json',     // 地點清單（靜態 JSON；網址帶時間桶，放上 CDN 時每個桶只回源一次）
-    districts: '/sites/storemap/data/districts.geojson',     // 台北 12 區邊界（標準 GeoJSON，區名在 properties.name）
+    venues: SITE + '/data/venues.json',     // 地點清單（靜態 JSON；網址帶時間桶，放上 CDN 時每個桶只回源一次）
+    districts: SITE + '/data/districts.geojson',     // 台北 12 區邊界（標準 GeoJSON，區名在 properties.name）
   },
   // 底圖：換底圖時只改這一組
   MAP: {
@@ -362,8 +364,8 @@ function closeBigMap() {   // 底圖載不到時把地圖拆掉，改用清單
   bigmap = null; bigmapReady = false;
 }
 (function loadMapLib() {
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/sites/storemap/vendor/maplibre-gl.css?v=5.24.0'; document.head.appendChild(css);
-  const js = document.createElement('script'); js.src = '/sites/storemap/vendor/maplibre-gl.js?v=5.24.0'; js.async = true;
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = SITE + '/vendor/maplibre-gl.css?v=5.24.0'; document.head.appendChild(css);
+  const js = document.createElement('script'); js.src = SITE + '/vendor/maplibre-gl.js?v=5.24.0'; js.async = true;
   js.onload = initBigMap; js.onerror = mapFailed; document.head.appendChild(js);
 })();
 

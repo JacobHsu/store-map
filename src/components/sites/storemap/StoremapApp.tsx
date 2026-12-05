@@ -5,7 +5,8 @@ import { useEffect } from "react";
 import { storemapMarkup } from "./markup";
 import "./storemap.css";
 
-const SITE = "/sites/storemap";
+// NEXT_PUBLIC_BASE_PATH is set by next.config.ts (e.g. "/store-map" on GitHub Pages, "" elsewhere).
+const SITE = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/sites/storemap`;
 
 // App logic first, then the visual layer that restyles the map.
 const SCRIPTS = [`${SITE}/js/app.js`, `${SITE}/fx/night-fx.js?v=8959432c`];
@@ -13,6 +14,7 @@ const SCRIPTS = [`${SITE}/js/app.js`, `${SITE}/fx/night-fx.js?v=8959432c`];
 declare global {
   interface Window {
     __storemapBooted?: boolean;
+    STOREMAP_SITE?: string;
   }
 }
 
@@ -32,6 +34,7 @@ export function StoremapApp() {
     // The page scripts declare page-wide globals; run them once per page load.
     if (window.__storemapBooted) return;
     window.__storemapBooted = true;
+    window.STOREMAP_SITE = SITE;
     SCRIPTS.reduce((chain, src) => chain.then(() => loadScript(src)), Promise.resolve()).catch((error: unknown) => {
       console.error(error);
     });

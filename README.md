@@ -35,7 +35,12 @@ docker compose up dev       # 開發模式
 
 ## 部署
 
-`next.config.ts` 設定了 `output: "standalone"`，用附的 `Dockerfile` 就能部署到任何支援容器的平台，也可以直接部署到 Vercel。整個網站不需要設定任何環境變數。
+線上版：https://jacobhsu.github.io/store-map/
+
+- **GitHub Pages（目前使用）**：push 到 `main` 後，`.github/workflows/pages.yml` 會自動建置並發佈。建置時設定 `GITHUB_PAGES=true`，Next.js 會輸出純靜態檔到 `out/`，網址前綴是 `/store-map`。第一次使用前，請到 repo 的 **Settings → Pages → Source** 選 **GitHub Actions**。
+- **Docker**：沒有設定 `GITHUB_PAGES` 時是 `output: "standalone"`，用附的 `Dockerfile` 就能部署到任何支援容器的平台。
+
+想在本機預覽 GitHub Pages 版本：`GITHUB_PAGES=true pnpm build`，再用任何靜態伺服器從 `/store-map/` 路徑提供 `out/` 資料夾。整個網站不需要任何 API 金鑰。
 
 ## 檔案位置
 
